@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Productivity Dashboard – Todo • Pomodoro • Notes • Habits</title>
+<style>
+/* =========================
+   BASE THEME + RESET
+   ========================= */
+:root{
+  --bg:#0b1224; --panel:#0f1a33; --panel-2:#101f3f;
+  --text:#e8ecf2; --muted:#a9b1c6; --brand:#22d3ee; --accent:#7c3aed;
+  --ok:#34d399; --warn:#f59e0b; --danger:#ef4444; --border:#1e2b4a;
+  --shadow: 0 10px 30px rgba(0,0,0,.35);
+  --radius:14px;
+  --grid-gap:14px;
+  --font: 15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font:var(--font)}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer}
+.container{max-width:1200px;margin:0 auto;padding:20px}
+
+/* =========================
+   LAYOUT
+   ========================= */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:10px 0 6px;
+}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--accent));box-shadow:var(--shadow)}
+.brand h1{margin:0;font-size:18px;letter-spacing:.2px}
+
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--panel);color:var(--text);
+  padding:8px 12px;border-radius:12px;box-shadow:var(--shadow)}
+.btn:hover{background:color-mix(in oklab,var(--brand) 20%, var(--panel))}
+.btn.ghost:hover{background:color-mix(in oklab,var(--accent) 18%, var(--panel))}
+.badge{padding:6px 10px;border:1px solid var(--border);border-radius:999px;color:var(--muted)}
+
+/* grid */
+.grid{display:grid;gap:var(--grid-gap)}
+.grid-3{grid-template-columns:2fr 1.2fr 1.2fr}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card h2{margin:0;padding:14px 16px;border-bottom:1px dashed var(--border);font-size:18px}
+.card .body{padding:16px}
+
+/* =========================
+   TODO
+   ========================= */
+.todo-input{display:flex;gap:10px;margin-bottom:12px}
+.todo-input input{
+  flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);
+  background:var(--panel-2);color:var(--text)
+}
+.todo-input select{padding:10px;border-radius:12px;border:1px solid var(--border);background:var(--panel-2);color:var(--text)}
+.todo-input .btn{white-space:nowrap}
+
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}
+.todo-list{display:grid;gap:10px}
+.todo{
+  display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;
+  padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--panel-2)
+}
+.todo.done{opacity:.6;text-decoration:line-through}
+.todo .tag{font-size:12px;border:1px solid var(--border);padding:4px 8px;border-radius:999px;color:var(--muted)}
+.todo small{color:var(--muted)}
+.icon-btn{border:none;background:transparent;color:var(--text);opacity:.75}
+.icon-btn:hover{opacity:1;transform:scale(1.06)}
+.empty{color:var(--muted);text-align:center;padding:12px}
+
+/* =========================
+   POMODORO
+   ========================= */
+.timer{
+  display:grid;gap:14px;justify-items:center;text-align:center
+}
+.time{
+  font-size:46px;letter-spacing:.5px;background:var(--panel-2);
+  padding:14px 18px;border-radius:16px;border:1px solid var(--border);min-width:220px
+}
+.timer .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.range{appearance:none;width:100%;height:8px;border-radius:999px;background:var(--panel-2);outline:none}
+.range::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--accent));border:2px solid #0000;box-shadow:var(--shadow)}
+.kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;background:#0003;border:1px solid var(--border);padding:2px 6px;border-radius:6px}
+
+/* =========================
+   NOTES
+   ========================= */
+.note-editor{display:grid;gap:10px}
+.note-editor input,.note-editor textarea{
+  width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--panel-2);color:var(--text)
+}
+.note-grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+.note{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:6px}
+.note h4{margin:0}
+.note p{margin:0;color:var(--muted)}
+.note .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+
+/* =========================
+   HABITS
+   ========================= */
+.habits{display:grid;gap:12px}
+.habit{
+  display:grid;gap:10px;border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--panel-2)
+}
+.habit .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.habit-name{font-weight:700}
+.streak{color:var(--ok)}
+.habit .grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{
+  text-align:center;border:1px solid var(--border);border-radius:10px;padding:8px 0;color:var(--muted);
+  background:linear-gradient(180deg,#0000, #0002)
+}
+.day.done{background:linear-gradient(135deg, color-mix(in oklab,var(--ok) 35%, transparent), color-mix(in oklab,var(--brand) 25%, transparent));color:#0b1224;border-color:#0000;font-weight:700}
+.day.today{outline:2px dashed var(--brand);outline-offset:2px}
+
+/* =========================
+   FOOTER
+   ========================= */
+.footer{
+  margin:18px 0;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px
+}
+
+/* =========================
+   LIGHT THEME
+   ========================= */
+.light{
+  --bg:#f5f7fb; --panel:#ffffff; --panel-2:#f9fbff; --text:#0f172a; --muted:#475569;
+  --border:#e6eaf3; --shadow:0 10px 30px rgba(3,7,18,.08)
+}
+
+/* =========================
+   RESPONSIVE
+   ========================= */
+@media (max-width:1100px){ .grid-3{grid-template-columns:1.6fr 1fr 1fr} }
+@media (max-width:920px){ .grid-3{grid-template-columns:1fr} .note-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <h1>Productivity Dashboard</h1>
+      <span class="badge" id="todayBadge"></span>
+    </div>
+    <div class="actions">
+      <button class="btn" id="exportBtn">⬇️ Export data</button>
+      <button class="btn ghost" id="importBtn">⬆️ Import data</button>
+      <button class="btn" id="themeBtn">🌗 Toggle Theme</button>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid grid-3">
+
+    <!-- ==================== TODO ==================== -->
+    <section class="card" id="todoCard" aria-labelledby="todoTitle">
+      <h2 id="todoTitle">To-do / Tasks</h2>
+      <div class="body">
+        <div class="todo-input">
+          <input id="todoText" placeholder="Việc cần làm..." />
+          <select id="todoPrio">
+            <option value="normal">Ưu tiên: Thường</option>
+            <option value="high">Ưu tiên: Cao 🔥</option>
+            <option value="low">Ưu tiên: Thấp</option>
+          </select>
+          <button class="btn" id="addTodo">Thêm</button>
+        </div>
+
+        <div class="filters">
+          <span class="badge">Lọc:</span>
+          <button class="btn" data-filter="all">Tất cả</button>
+          <button class="btn" data-filter="open">Chưa xong</button>
+          <button class="btn" data-filter="done">Đã xong</button>
+          <button class="btn ghost" id="clearDone">Xóa việc đã xong</button>
+        </div>
+
+        <div id="todoList" class="todo-list"></div>
+        <div class="empty" id="todoEmpty">Chưa có việc nào. Viết mục tiêu nhỏ, làm ngay 5 phút!</div>
+      </div>
+    </section>
+
+    <!-- ==================== POMODORO ==================== -->
+    <section class="card" aria-labelledby="timerTitle">
+      <h2 id="timerTitle">Pomodoro</h2>
+      <div class="body">
+        <div class="timer">
+          <div class="time"><span id="mm">25</span>:<span id="ss">00</span></div>
+          <div class="controls">
+            <button class="btn" id="startBtn">▶ Bắt đầu</button>
+            <button class="btn" id="pauseBtn">⏸ Tạm dừng</button>
+            <button class="btn ghost" id="resetBtn">⟲ Reset</button>
+          </div>
+          <label>Thời lượng (phút): <span id="minLabel">25</span></label>
+          <input id="minRange" class="range" type="range" min="5" max="60" value="25" />
+          <div class="muted">Mẹo: nhấn <span class="kbd">Space</span> để Start/Pause nhanh</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HABITS ==================== -->
+    <section class="card" aria-labelledby="habitTitle">
+      <h2 id="habitTitle">Habits (7 ngày)</h2>
+      <div class="body">
+        <div class="todo-input" style="margin-top:-4px">
+          <input id="habitName" placeholder="Thêm thói quen (VD: Uống 2L nước)"/>
+          <button class="btn" id="addHabit">Thêm</button>
+        </div>
+        <div id="habitList" class="habits"></div>
+        <div class="empty" id="habitEmpty">Chưa có thói quen nào. Bắt đầu từ việc nhỏ nhất.</div>
+      </div>
+    </section>
+
+    <!-- ==================== NOTES ==================== -->
+    <section class="card" aria-labelledby="noteTitle">
+      <h2 id="noteTitle">Notes</h2>
+      <div class="body">
+        <div class="note-editor">
+          <input id="noteTitle" placeholder="Tiêu đề ghi chú" />
+          <textarea id="noteBody" placeholder="Nội dung... (ấn Ctrl+Enter để lưu nhanh)"></textarea>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button class="btn" id="saveNote">Lưu ghi chú</button>
+            <button class="btn ghost" id="clearNotes">Xóa tất cả ghi chú</button>
+          </div>
+        </div>
+        <hr style="border:none;border-top:1px dashed var(--border);margin:16px 0" />
+        <div id="noteGrid" class="note-grid"></div>
+        <div class="empty" id="noteEmpty">Chưa có ghi chú.</div>
+      </div>
+    </section>
+
+    <!-- ==================== QUICK STATS ==================== -->
+    <section class="card" aria-labelledby="statsTitle">
+      <h2 id="statsTitle">Quick Stats</h2>
+      <div class="body" id="stats">
+        <p><strong>Tasks:</strong> <span id="statTasks">0</span> (xong: <span id="statDone">0</span>)</p>
+        <p><strong>Pomodoro:</strong> Đã hoàn thành <span id="statPomo">0</span> phiên</p>
+        <p><strong>Habits:</strong> Chuỗi lâu nhất: <span id="statStreak">0</span> ngày</p>
+        <p class="muted">Dữ liệu lưu cục bộ bằng <code>localStorage</code>. Dùng Export/Import để mang đi máy khác.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div>© <span id="year"></span> Hưng’s Dashboard. Made with vanilla HTML/CSS/JS.</div>
+    <div class="muted">Theme: <span id="themeName">Dark</span></div>
+  </div>
+
+  <!-- hidden file input for import -->
+  <input type="file" id="importFile" accept="application/json" hidden />
+</div>
+
+<script>
+/* =========================
+   UTILITIES
+   ========================= */
+const $ = (q, el=document) => el.querySelector(q);
+const $$ = (q, el=document) => [...el.querySelectorAll(q)];
+const ls = {
+  get(k, def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def }catch{ return def }},
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)) }
+};
+const fmt2 = n => String(n).padStart(2,'0');
+const today = new Date();
+const todayKey = () => new Date().toISOString().slice(0,10);
+
+/* =========================
+   STATE
+   ========================= */
+const state = {
+  todos: ls.get('todos', []),
+  filter: 'all',
+  notes: ls.get('notes', []),
+  habits: ls.get('habits', []), // {id,name,days:{YYYY-MM-DD:true}, created}
+  pomo: ls.get('pomo', {minutes:25, completed:0}),
+  theme: ls.get('theme', 'dark'),
+};
+
+/* =========================
+   INIT
+   ========================= */
+function init(){
+  // theme
+  if(state.theme==='light') document.body.classList.add('light');
+  $('#themeName').textContent = state.theme==='light' ? 'Light' : 'Dark';
+
+  // today badge
+  const w = ['CN','T2','T3','T4','T5','T6','T7'][today.getDay()];
+  $('#todayBadge').textContent = `${w}, ${fmt2(today.getDate())}/${fmt2(today.getMonth()+1)}`;
+  $('#year').textContent = new Date().getFullYear();
+
+  // pomodoro
+  $('#minRange').value = state.pomo.minutes;
+  $('#minLabel').textContent = state.pomo.minutes;
+  updateTimer(state.pomo.minutes * 60);
+
+  renderTodos();
+  renderNotes();
+  renderHabits();
+  updateStats();
+}
+document.addEventListener('DOMContentLoaded', init);
+
+/* =========================
+   THEME
+   ========================= */
+$('#themeBtn').addEventListener('click', ()=>{
+  document.body.classList.toggle('light');
+  state.theme = document.body.classList.contains('light') ? 'light' : 'dark';
+  $('#themeName').textContent = state.theme==='light' ? 'Light' : 'Dark';
+  ls.set('theme', state.theme);
+});
+
+/* =========================
+   TODOS
+   ========================= */
+function saveTodos(){ ls.set('todos', state.todos); updateStats(); }
+function renderTodos(){
+  const list = $('#todoList'); list.innerHTML = '';
+  const data = state.todos.filter(t => state.filter==='all' ? true : (state.filter==='done'? t.done : !t.done));
+  if(data.length===0){ $('#todoEmpty').style.display='block'; return } else $('#todoEmpty').style.display='none';
+  for(const t of data){
+    const el = document.createElement('div'); el.className = 'todo'+(t.done?' done':'');
+    const chk = document.createElement('input'); chk.type='checkbox'; chk.checked=t.done;
+    chk.addEventListener('change', ()=>{ t.done=chk.checked; saveTodos(); renderTodos(); });
+    const title = document.createElement('div');
+    title.innerHTML = `<strong>${t.text}</strong><br><small>${t.created}</small>`;
+    const tag = document.createElement('span'); tag.className='tag';
+    tag.textContent = t.prio==='high' ? 'Ưu tiên: Cao' : (t.prio==='low'?'Ưu tiên: Thấp':'Ưu tiên: Thường');
+    const del = document.createElement('button'); del.className='icon-btn'; del.title='Xóa'; del.textContent='🗑';
+    del.addEventListener('click', ()=>{ state.todos = state.todos.filter(x=>x.id!==t.id); saveTodos(); renderTodos(); });
+
+    el.append(chk, title, tag, del); list.append(el);
+  }
+}
+$('#addTodo').addEventListener('click', ()=>{
+  const text = $('#todoText').value.trim();
+  const prio = $('#todoPrio').value;
+  if(!text) return;
+  state.todos.unshift({id:crypto.randomUUID(), text, prio, done:false, created: todayKey()});
+  $('#todoText').value=''; saveTodos(); renderTodos();
+});
+$$('#todoCard .filters .btn[data-filter]').forEach(b=>{
+  b.addEventListener('click', ()=>{ state.filter=b.dataset.filter; renderTodos(); });
+});
+$('#clearDone').addEventListener('click', ()=>{
+  state.todos = state.todos.filter(t=>!t.done); saveTodos(); renderTodos();
+});
+$('#todoText').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ $('#addTodo').click(); }
+});
+
+/* =========================
+   POMODORO
+   ========================= */
+let timerId = null, remaining = state.pomo.minutes * 60, running = false;
+function updateTimer(sec){
+  remaining = sec;
+  $('#mm').textContent = fmt2(Math.floor(sec/60));
+  $('#ss').textContent = fmt2(sec%60);
+}
+function tick(){
+  if(remaining<=0){ clearInterval(timerId); running=false; state.pomo.completed++; ls.set('pomo', state.pomo); updateStats(); alert('Hoàn thành 1 phiên Pomodoro!'); return }
+  updateTimer(remaining-1);
+}
+$('#minRange').addEventListener('input', e=>{
+  const m = Number(e.target.value); $('#minLabel').textContent=m; state.pomo.minutes=m; ls.set('pomo', state.pomo); if(!running) updateTimer(m*60);
+});
+$('#startBtn').addEventListener('click', ()=>{
+  if(running) return; running=true; timerId=setInterval(tick, 1000);
+});
+$('#pauseBtn').addEventListener('click', ()=>{
+  running=false; clearInterval(timerId);
+});
+$('#resetBtn').addEventListener('click', ()=>{
+  running=false; clearInterval(timerId); updateTimer(state.pomo.minutes*60);
+});
+document.addEventListener('keydown', e=>{
+  if(e.code==='Space'){ e.preventDefault(); running ? $('#pauseBtn').click() : $('#startBtn').click(); }
+});
+
+/* =========================
+   NOTES
+   ========================= */
+function saveNotes(){ ls.set('notes', state.notes) }
+function renderNotes(){
+  const grid = $('#noteGrid'); grid.innerHTML='';
+  if(state.notes.length===0){ $('#noteEmpty').style.display='block'; return } else $('#noteEmpty').style.display='none';
+  for(const n of state.notes){
+    const el = document.createElement('div'); el.className='note';
+    el.innerHTML = `<h4>${n.title||'(Không tiêu đề)'}</h4><p>${n.body.replace(/\n/g,'<br>')}</p>`;
+    const row = document.createElement('div'); row.className='row';
+    const time = document.createElement('small'); time.className='muted'; time.textContent=n.date;
+    const btns = document.createElement('div'); btns.style.display='flex'; btns.style.gap='8px';
+    const del = document.createElement('button'); del.className='btn'; del.textContent='Xóa';
+    const edit = document.createElement('button'); edit.className='btn ghost'; edit.textContent='Sửa';
+    del.addEventListener('click', ()=>{ state.notes=state.notes.filter(x=>x.id!==n.id); saveNotes(); renderNotes(); });
+    edit.addEventListener('click', ()=>{
+      $('#noteTitle').value=n.title; $('#noteBody').value=n.body;
+      state.notes=state.notes.filter(x=>x.id!==n.id); saveNotes(); renderNotes();
+    });
+    btns.append(edit,del); row.append(time,btns); el.append(row); grid.append(el);
+  }
+}
+$('#saveNote').addEventListener('click', ()=>{
+  const t=$('#noteTitle').value.trim(), b=$('#noteBody').value.trim();
+  if(!t && !b) return;
+  state.notes.unshift({id:crypto.randomUUID(), title:t, body:b, date:new Date().toLocaleString()});
+  $('#noteTitle').value=''; $('#noteBody').value=''; saveNotes(); renderNotes();
+});
+$('#clearNotes').addEventListener('click', ()=>{
+  if(confirm('Xóa toàn bộ ghi chú?')){ state.notes=[]; saveNotes(); renderNotes(); }
+});
+$('#noteBody').addEventListener('keydown', e=>{ if(e.ctrlKey && e.key==='Enter') $('#saveNote').click(); });
+
+/* =========================
+   HABITS
+   ========================= */
+function saveHabits(){ ls.set('habits', state.habits); updateStats(); }
+function renderHabits(){
+  const wrap = $('#habitList'); wrap.innerHTML='';
+  if(state.habits.length===0){ $('#habitEmpty').style.display='block'; return } else $('#habitEmpty').style.display='none';
+  const todayIso = todayKey();
+  for(const h of state.habits){
+    const box = document.createElement('div'); box.className='habit';
+    const row = document.createElement('div'); row.className='row';
+    const left = document.createElement('div'); left.innerHTML = `<span class="habit-name">${h.name}</span> <span class="muted">• tạo ${h.created}</span>`;
+    const right = document.createElement('div'); right.style.display='flex'; right.style.gap='8px';
+    const streak = calcStreak(h);
+    const st = document.createElement('span'); st.className='streak'; st.textContent=`🔥 ${streak}d`;
+    const del = document.createElement('button'); del.className='btn'; del.textContent='Xóa';
+    del.addEventListener('click', ()=>{ state.habits = state.habits.filter(x=>x.id!==h.id); saveHabits(); renderHabits(); });
+    right.append(st,del); row.append(left,right); box.append(row);
+
+    const grid = document.createElement('div'); grid.className='grid7';
+    const start = new Date(); start.setDate(today.getDate()-6);
+    for(let i=0;i<7;i++){
+      const d = new Date(start); d.setDate(start.getDate()+i);
+      const key = d.toISOString().slice(0,10);
+      const el = document.createElement('div'); el.className='day'; el.textContent=d.getDate();
+      if(key===todayIso) el.classList.add('today');
+      if(h.days[key]) el.classList.add('done');
+      el.title = key;
+      el.addEventListener('click', ()=>{ h.days[key] = !h.days[key]; saveHabits(); renderHabits(); });
+      grid.append(el);
+    }
+    box.append(grid); wrap.append(box);
+  }
+}
+function calcStreak(h){
+  let streak=0; const d = new Date();
+  for(;;){
+    const k = d.toISOString().slice(0,10);
+    if(h.days[k]){ streak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+$('#addHabit').addEventListener('click', ()=>{
+  const name = $('#habitName').value.trim(); if(!name) return;
+  state.habits.unshift({id:crypto.randomUUID(), name, days:{}, created: todayKey()});
+  $('#habitName').value=''; saveHabits(); renderHabits();
+});
+
+/* =========================
+   STATS
+   ========================= */
+function updateStats(){
+  $('#statTasks').textContent = state.todos.length;
+  $('#statDone').textContent = state.todos.filter(t=>t.done).length;
+  $('#statPomo').textContent = state.pomo.completed;
+  const streaks = state.habits.map(calcStreak);
+  $('#statStreak').textContent = Math.max(0, ...streaks, 0);
+}
+
+/* =========================
+   EXPORT / IMPORT
+   ========================= */
+$('#exportBtn').addEventListener('click', ()=>{
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `dashboard-data-${todayKey()}.json`; a.click();
+  URL.revokeObjectURL(url);
+});
+$('#importBtn').addEventListener('click', ()=> $('#importFile').click());
+$('#importFile').addEventListener('change', async e=>{
+  const file = e.target.files[0]; if(!file) return;
+  const text = await file.text();
+  try{
+    const data = JSON.parse(text);
+    // merge basic
+    state.todos = data.todos ?? state.todos;
+    state.filter = 'all';
+    
